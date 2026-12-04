@@ -13,8 +13,12 @@
 #   - komble-arch    — latest release asset of prj786/komble-arch
 #   - ewe-settings   — latest release asset of prj786/ewe-settings
 #   - ewe-sync       — latest release asset of prj786/ewe-sync (RFC-006, the account app)
-#   - ewe-browser    — latest release asset of prj786/ewe-browser (the browser;
-#                      Electron with its own castlabs runtime, ~120 MB)
+#   - ewe-web        — latest release asset of prj786/ewe-web (THE browser since
+#                      ewe 0.54: Firefox's engine in ewe's window, RFC-013;
+#                      built on the owner's machine — Firefox does not build
+#                      in CI — and attached to the release by tools/package.sh)
+#   - ewe-browser    — latest release asset of prj786/ewe-browser (the Electron
+#                      browser before it, ~120 MB; opt-in since ewe 0.54)
 #   - ewe-safe       — latest release asset of prj786/ewe-safe (Safe, the password
 #                      manager, RFC-008; opt-in — nothing depends on it)
 #   - ewe-companion  — latest release asset of prj786/ewe-companion (Shaun, the
@@ -100,7 +104,7 @@ jobs:
               gh release list --repo "prj786/$1" --limit 1 --json tagName -q '.[0].tagName' 2>/dev/null || true
             fi
           }
-          for r in ewe komble-arch ewe-settings ewe-sync ewe-cast ewe-browser ewe-apps ewe-mail ewe-safe ewe-companion ewe-mobile eep; do
+          for r in ewe komble-arch ewe-settings ewe-sync ewe-cast ewe-web ewe-browser ewe-apps ewe-mail ewe-safe ewe-companion ewe-mobile eep; do
             t="$(newest "$r")"
             echo "${r//-/_}=$t" >> "$GITHUB_OUTPUT"
             echo "  $r -> ${t:-(no release)}"
@@ -117,13 +121,19 @@ jobs:
           gh release download "${{ steps.tags.outputs.ewe_sync }}" \
             --repo prj786/ewe-sync --pattern '*.pkg.tar.zst' --dir pkgs \
             || echo "::warning::ewe-sync has no release yet — the repo will not carry it this round"
-          # ewe-browser: the ewe package depends on it, so without a release the
-          # fresh-install gate below refuses this publish (the old repo stays up)
+          # ewe-web (ewe Web, ewe 0.54): the ewe package depends on it, so without
+          # a release the fresh-install gate below refuses this publish (the old
+          # repo stays up)
+          gh release download "${{ steps.tags.outputs.ewe_web }}" \
+            --repo prj786/ewe-web --pattern '*.pkg.tar.zst' --dir pkgs \
+            || echo "::warning::ewe-web has no release package yet — the gate below will refuse this publish"
+          # ewe-browser (the Electron browser): opt-in since ewe 0.54 — machines
+          # that have it keep getting its updates; nothing depends on it
           gh release download "${{ steps.tags.outputs.ewe_browser }}" \
             --repo prj786/ewe-browser --pattern '*.pkg.tar.zst' --dir pkgs \
-            || echo "::warning::ewe-browser has no release yet — the gate below will refuse this publish"
+            || echo "::warning::ewe-browser has no release yet — the repo will not carry it this round"
           # ewe-apps (ewe Files, ewe Player, ewe Viewer — ewe 0.44): the ewe package
-          # depends on it, so like ewe-browser a missing release fails the gate below
+          # depends on it, so like ewe-web a missing release fails the gate below
           gh release download "${{ steps.tags.outputs.ewe_apps }}" \
             --repo prj786/ewe-apps --pattern '*.pkg.tar.zst' --dir pkgs \
             || echo "::warning::ewe-apps has no release yet — the gate below will refuse this publish"
@@ -229,9 +239,10 @@ jobs:
           # the account app is a dependency of the desktop (RFC-006)
           tar --zstd -xOf "$pkg" .PKGINFO | grep -q '^depend = ewe-sync' \
             || { echo "::error::the ewe package does not depend on ewe-sync"; fail=1; }
-          # …and so is the browser, which replaced Helium
-          tar --zstd -xOf "$pkg" .PKGINFO | grep -q '^depend = ewe-browser$' \
-            || { echo "::error::the ewe package does not depend on ewe-browser"; fail=1; }
+          # …and so is the browser: ewe Web since 0.54 (the Electron ewe-browser
+          # before it, which replaced Helium)
+          tar --zstd -xOf "$pkg" .PKGINFO | grep -q '^depend = ewe-web$' \
+            || { echo "::error::the ewe package does not depend on ewe-web"; fail=1; }
           if grep -q 'oauth-client.json' /tmp/ewe-pkg-files; then
             echo "::error::the ewe package carries an oauth-client.json — RFC-005 ships no Google client"; fail=1
           fi
