@@ -23,7 +23,7 @@ sudo pacman -S ewe      # or: pull the whole desktop onto a fresh Arch install
 
 `pacman -S ewe` installs the payload to `/usr/share/ewe` and every dependency
 (the full package lists from the ewe repo, plus Komble, ewe-settings,
-ewe-sync, ewe-cast and ewe browser, plus
+ewe-sync, ewe-cast and ewe Web — the browser since ewe 0.54 —, plus
 prebuilt copies of the AUR packages listed in `aur-packages.txt`). The payload
 carries the account tools — `ewe-cloud` for the user's own Nextcloud
 (RFC-005), `ewe-caldav`, `ewe-mail`, `ewe-conf` with its WebDAV sync — and
@@ -38,9 +38,12 @@ whenever pacman has delivered a newer payload.
 The `publish` workflow (manual `workflow_dispatch`, a `repository_dispatch` of
 type `publish`, or the Monday cron) rebuilds everything from the latest
 releases and AUR PKGBUILDs and recreates the x86_64 release. Run it after any
-ewe / komble-arch / ewe-settings / ewe-sync / ewe-cast / ewe-browser / ewe-mail /
-ewe-safe / ewe-companion / ewe-mobile / eep release. `ewe` depends on ewe-mail
-(ewe Mail) since 0.51, so its release must exist before an ewe 0.51 publish.
+ewe / komble-arch / ewe-settings / ewe-sync / ewe-cast / ewe-web / ewe-browser /
+ewe-mail / ewe-safe / ewe-companion / ewe-mobile / eep release. `ewe` depends on
+ewe-mail (ewe Mail) since 0.51, so its release must exist before an ewe 0.51
+publish; likewise ewe-web (ewe Web) since 0.54 — its release carries a
+`.pkg.tar.zst` made on the owner's machine (`tools/package.sh`: Firefox does
+not build in CI). The Electron ewe-browser is opt-in since then.
 
 Packages are currently unsigned (`SigLevel = Optional TrustAll`); repo signing
 is planned before the standalone-distro release.
