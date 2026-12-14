@@ -38,12 +38,14 @@ whenever pacman has delivered a newer payload.
 The `publish` workflow (manual `workflow_dispatch`, a `repository_dispatch` of
 type `publish`, or the Monday cron) rebuilds everything from the latest
 releases and AUR PKGBUILDs and recreates the x86_64 release. Run it after any
-ewe / komble-arch / ewe-settings / ewe-sync / ewe-cast / ewe-web / ewe-browser /
-ewe-mail / ewe-safe / ewe-companion / ewe-mobile / eep release. `ewe` depends on
-ewe-mail (ewe Mail) since 0.51, so its release must exist before an ewe 0.51
-publish; likewise ewe-web (ewe Web) since 0.54 — its release carries a
+ewe / komble-arch / ewe-settings / ewe-sync / ewe-cast / ewe-web / ewe-apps /
+ewe-mail / ewe-safe / ewe-companion / ewe-mobile / ewe-shell / eep release. `ewe`
+depends on ewe-mail (ewe Mail) since 0.51, so its release must exist before an
+ewe 0.51 publish; likewise ewe-web (ewe Web) since 0.54 — its release carries a
 `.pkg.tar.zst` made on the owner's machine (`tools/package.sh`: Firefox does
-not build in CI). The Electron ewe-browser is opt-in since then.
+not build in CI). The Electron ewe-browser is retired since ewe 0.57.1: the
+`ewe` package replaces it (`pacman -Syu` removes it) and the repo no longer
+carries it; the publish refuses an `ewe` that does not replace it.
 
 Packages are currently unsigned (`SigLevel = Optional TrustAll`); repo signing
 is planned before the standalone-distro release.
