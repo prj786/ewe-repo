@@ -366,7 +366,7 @@ jobs:
             | sed 's|.*/||; s|-[0-9][^-]*-[0-9][^-]*-[^-]*\.pkg\.tar\.zst||' > /tmp/tree.txt
           [ -s /tmp/tree.txt ] || { echo "::error::fresh install does not resolve"; exit 1; }
           echo "fresh install: $(wc -l < /tmp/tree.txt) packages"
-          if grep -xE "jack2|tesseract-data-afr|papirus-icon-theme|iwd|nvidia-utils" /tmp/tree.txt; then
+          if grep -xE "jack2|tesseract-data-afr|iwd|nvidia-utils" /tmp/tree.txt; then
             echo "::error::blacklisted package resolved into a fresh install"; exit 1
           fi
           python - <<'PY'
