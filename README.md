@@ -23,7 +23,7 @@ sudo pacman -S ewe      # or: pull the whole desktop onto a fresh Arch install
 
 `pacman -S ewe` installs the payload to `/usr/share/ewe` and every dependency
 (the full package lists from the ewe repo, plus Komble, ewe-settings,
-ewe-sync, ewe-cast and ewe Web — the browser since ewe 0.54 —, plus
+ewe-sync, ewe-cast and Web — the browser since ewe 0.54 —, plus
 prebuilt copies of the AUR packages listed in `aur-packages.txt`). The payload
 carries the account tools — `ewe-cloud` for the user's own Nextcloud
 (RFC-005), `ewe-caldav`, `ewe-mail`, `ewe-conf` with its WebDAV sync — and
@@ -40,8 +40,8 @@ type `publish`, or the Monday cron) rebuilds everything from the latest
 releases and AUR PKGBUILDs and recreates the x86_64 release. Run it after any
 ewe / komble-arch / ewe-settings / ewe-sync / ewe-cast / ewe-web / ewe-apps /
 ewe-mail / ewe-safe / ewe-companion / ewe-mobile / ewe-shell / eep release. `ewe`
-depends on ewe-mail (ewe Mail) since 0.51, so its release must exist before an
-ewe 0.51 publish; likewise ewe-web (ewe Web) since 0.54 — its release carries a
+depends on ewe-mail (Mail) since 0.51, so its release must exist before an
+ewe 0.51 publish; likewise ewe-web (Web) since 0.54 — its release carries a
 `.pkg.tar.zst` made on the owner's machine (`tools/package.sh`: Firefox does
 not build in CI). The Electron ewe-browser is retired since ewe 0.57.1: the
 `ewe` package replaces it (`pacman -Syu` removes it) and the repo no longer
@@ -58,5 +58,5 @@ Nothing depends on these; install them by name (or from Komble), and
 ```sh
 sudo pacman -S ewe-safe      # Safe, the password manager
 sudo pacman -S ewe-companion # Shaun, the desktop companion
-sudo pacman -S ewe-mobile    # ewe Mobile, your phone in one window (pulls kdeconnect)
+sudo pacman -S ewe-mobile    # Mobile, your phone in one window (pulls kdeconnect)
 ```
