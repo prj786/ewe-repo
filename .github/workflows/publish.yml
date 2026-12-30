@@ -22,10 +22,10 @@
 #   - ewe-companion  — latest release asset of prj786/ewe-companion (Shaun, the
 #                      desktop companion's daemon + CLI, RFC-007; opt-in — the
 #                      ewe.companion plugin in ewe's payload requires it)
-#   - ewe-mobile     — latest release asset of prj786/ewe-mobile (ewe Mobile, the
+#   - ewe-mobile     — latest release asset of prj786/ewe-mobile (Mobile, the
 #                      phone in one window over kdeconnectd; opt-in — the
 #                      ewe.phone plugin opens it where it is installed)
-#   - ewe-mail       — latest release asset of prj786/ewe-mail (ewe Mail: Gmail and
+#   - ewe-mail       — latest release asset of prj786/ewe-mail (Mail: Gmail and
 #                      any other account; the mailto: handler and the Mail
 #                      plugin's source). The ewe package depends on it since 0.51
 #   - ewe-shell      — latest release asset of prj786/ewe-shell (the Rust shell on
@@ -38,7 +38,7 @@
 #   - aur-packages.txt entries — built from their AUR PKGBUILDs in this clean
 #                      Arch container
 #
-# Not any more: ewe-browser, the Electron browser before ewe Web (opt-in since
+# Not any more: ewe-browser, the Electron browser before Web (opt-in since
 # ewe 0.54), is retired since ewe 0.57.1 — the ewe package conflicts with and
 # replaces it, so `pacman -Syu` removes it, and this repo stops carrying it.
 # The ewe gate below wants that `replaces` line: dropping the package from the
@@ -129,18 +129,18 @@ jobs:
           gh release download "${{ steps.tags.outputs.ewe_sync }}" \
             --repo prj786/ewe-sync --pattern '*.pkg.tar.zst' --dir pkgs \
             || echo "::warning::ewe-sync has no release yet — the repo will not carry it this round"
-          # ewe-web (ewe Web, ewe 0.54): the ewe package depends on it, so without
+          # ewe-web (Web, ewe 0.54): the ewe package depends on it, so without
           # a release the fresh-install gate below refuses this publish (the old
           # repo stays up)
           gh release download "${{ steps.tags.outputs.ewe_web }}" \
             --repo prj786/ewe-web --pattern '*.pkg.tar.zst' --dir pkgs \
             || echo "::warning::ewe-web has no release package yet — the gate below will refuse this publish"
-          # ewe-apps (ewe Files, ewe Player, ewe Viewer — ewe 0.44): the ewe package
+          # ewe-apps (Files, Player, Viewer — ewe 0.44): the ewe package
           # depends on it, so like ewe-web a missing release fails the gate below
           gh release download "${{ steps.tags.outputs.ewe_apps }}" \
             --repo prj786/ewe-apps --pattern '*.pkg.tar.zst' --dir pkgs \
             || echo "::warning::ewe-apps has no release yet — the gate below will refuse this publish"
-          # ewe-mail (ewe Mail — ewe 0.51): the ewe package depends on it, so like
+          # ewe-mail (Mail — ewe 0.51): the ewe package depends on it, so like
           # ewe-apps a missing release fails the fresh-install gate below
           if [ -n "${{ steps.tags.outputs.ewe_mail }}" ]; then
             gh release download "${{ steps.tags.outputs.ewe_mail }}" \
@@ -167,7 +167,7 @@ jobs:
           else
             echo "::warning::ewe-companion has no release yet — the repo will not carry it this round"
           fi
-          # ewe-mobile (ewe Mobile): opt-in like ewe-safe — a warning, not a
+          # ewe-mobile (Mobile): opt-in like ewe-safe — a warning, not a
           # failure. Its repo was private until 2026-11-27 and this job's token
           # reads only public repos: if it ever goes private again, the
           # release becomes invisible and lands here as "no release yet".
@@ -253,7 +253,7 @@ jobs:
           # the account app is a dependency of the desktop (RFC-006)
           tar --zstd -xOf "$pkg" .PKGINFO | grep -q '^depend = ewe-sync' \
             || { echo "::error::the ewe package does not depend on ewe-sync"; fail=1; }
-          # …and so is the browser: ewe Web since 0.54 (the Electron ewe-browser
+          # …and so is the browser: Web since 0.54 (the Electron ewe-browser
           # before it, which replaced Helium)
           tar --zstd -xOf "$pkg" .PKGINFO | grep -q '^depend = ewe-web$' \
             || { echo "::error::the ewe package does not depend on ewe-web"; fail=1; }
