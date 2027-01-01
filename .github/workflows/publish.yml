@@ -28,6 +28,10 @@
 #   - ewe-mail       — latest release asset of prj786/ewe-mail (Mail: Gmail and
 #                      any other account; the mailto: handler and the Mail
 #                      plugin's source). The ewe package depends on it since 0.51
+#   - ewe-calendar   — latest release asset of prj786/ewe-calendar (Calendar:
+#                      Nextcloud, Google and calendars on the computer; the
+#                      shell's calendar comes from it). The ewe package depends
+#                      on it since 0.63
 #   - ewe-shell      — latest release asset of prj786/ewe-shell (the Rust shell on
 #                      libewe, RFC-016; opt-in — a login entry of its own,
 #                      "Ewe (ewe-shell preview)", beside ewe's; nothing depends on it)
@@ -115,7 +119,7 @@ jobs:
               gh release list --repo "prj786/$1" --limit 1 --json tagName -q '.[0].tagName' 2>/dev/null || true
             fi
           }
-          for r in ewe komble-arch ewe-settings ewe-sync ewe-cast ewe-web ewe-apps ewe-mail ewe-safe ewe-companion ewe-mobile ewe-shell ewe-cursors eep; do
+          for r in ewe komble-arch ewe-settings ewe-sync ewe-cast ewe-web ewe-apps ewe-mail ewe-calendar ewe-safe ewe-companion ewe-mobile ewe-shell ewe-cursors eep; do
             t="$(newest "$r")"
             echo "${r//-/_}=$t" >> "$GITHUB_OUTPUT"
             echo "  $r -> ${t:-(no release)}"
@@ -151,6 +155,15 @@ jobs:
               || echo "::warning::ewe-mail's release has no package — the gate below will refuse this publish if ewe depends on it"
           else
             echo "::warning::ewe-mail has no release yet — the gate below will refuse this publish if ewe depends on it"
+          fi
+          # ewe-calendar (Calendar — ewe 0.63): the ewe package depends on it, so
+          # like ewe-mail a missing release fails the fresh-install gate below
+          if [ -n "${{ steps.tags.outputs.ewe_calendar }}" ]; then
+            gh release download "${{ steps.tags.outputs.ewe_calendar }}" \
+              --repo prj786/ewe-calendar --pattern '*.pkg.tar.zst' --dir pkgs \
+              || echo "::warning::ewe-calendar's release has no package — the gate below will refuse this publish if ewe depends on it"
+          else
+            echo "::warning::ewe-calendar has no release yet — the gate below will refuse this publish if ewe depends on it"
           fi
           # ewe-safe (RFC-008): opt-in, nothing depends on it — a warning, not a
           # failure, until its first release exists
